@@ -1,0 +1,33 @@
+name: Build BirthYearExt ASI
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-x86-asi:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x86 (32-bit) Compiler
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Compile BirthYearExt.asi
+        run: |
+          mkdir build
+          cl.exe /nologo /O2 /MD /std:c++17 /EHsc /LD dllmain.cpp /Fe:build\BirthYearExt.asi /link /SUBSYSTEM:WINDOWS
+          copy BirthYearExt.ini build\BirthYearExt.ini
+
+      - name: Upload BirthYearExt Release Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: BirthYearExt-Mod
+          path: |
+            build/BirthYearExt.asi
+            build/BirthYearExt.ini
